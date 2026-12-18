@@ -209,7 +209,7 @@ def tumor_normal(sample_id, key_file, vcf_files, pcgr_header):
     subprocess.run(["tabix", f"{sample_id}.vcf.gz"], check=True)
 
 
-def tumor_only(sample_id, key_file, vcf_files, tbi_files, pcgr_header):
+def tumor_only(sample_id, key_file, vcf_files, pcgr_header):
     key_df = pd.read_table(key_file, header=None, sep="\t")
     key_df.index = pd.MultiIndex.from_arrays(key_df.values.T[(0, 1, 2, 3),])
 
