@@ -314,7 +314,6 @@
                 },
                 "control_af_max": {
                     "type": "integer",
-                    "default": 1,
                     "description": "Maximum control/normal allelic fraction allowed when control AF tag is provided."
                 },
                 "no_html": {
