@@ -48,11 +48,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(1)).getName() + ":md5," + path(file(workflow.out.pcgr_ready_vcf.get(0).get(1)).toString()).vcf.variantsMD5,
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(2)).name,
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(3)).name + ":md5," + path(file(workflow.out.pcgr_ready_vcf.get(0).get(3)).toString()).md5
-                    ).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
@@ -77,10 +73,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(1)).getName() + ":md5," + path(file(workflow.out.pcgr_ready_vcf.get(0).get(1)).toString()).vcf.variantsMD5,
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(2)).name
-                    ).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }

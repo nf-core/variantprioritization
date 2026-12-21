@@ -1,10 +1,28 @@
 {
     "human - vcf, tumor-only": {
         "content": [
-            "test.tumor.vcf.gz:md5,b718c09e5e2f4ee16930b9f01c788f03",
-            "test.tumor.vcf.gz.tbi"
+            {
+                "pcgr_ready_vcf": [
+                    [
+                        {
+                            "patient": "test",
+                            "status": "somatic",
+                            "sample": "tumor",
+                            "sex": null,
+                            "tumor_site": null,
+                            "tumor_purity": null,
+                            "tumor_ploidy": null
+                        },
+                        "test.tumor.vcf.gz:md5,33e7f7389eb93fd153e020063c748231",
+                        "test.tumor.vcf.gz.tbi:md5,04528ea4f4c2892bc19261a4bfd80cb4",
+                        [
+                            
+                        ]
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-12-11T09:14:12.587894",
+        "timestamp": "2026-12-21T09:15:09.948383",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -12,14 +30,29 @@
     },
     "human - vcf,cna": {
         "content": [
-            "HCC1395.HCC1395T.vcf.gz:md5,6eec94611ca16c11818fd820a725b884",
-            "HCC1395.HCC1395T.vcf.gz.tbi",
-            "HCC1395T.reformatted.allelic_cna.tsv:md5,17d7fc79d8e60ac5f9b3dc007c33b97d"
+            {
+                "pcgr_ready_vcf": [
+                    [
+                        {
+                            "patient": "HCC1395",
+                            "status": "somatic",
+                            "sample": "HCC1395T",
+                            "sex": "FEMALE",
+                            "tumor_site": 0,
+                            "tumor_purity": 0.6,
+                            "tumor_ploidy": 1
+                        },
+                        "HCC1395.HCC1395T.vcf.gz:md5,8ada368bfd803173f137851b4a0d4748",
+                        "HCC1395.HCC1395T.vcf.gz.tbi:md5,e204d710d4ea7c8b5496b4ddabfb1c92",
+                        "HCC1395T.reformatted.allelic_cna.tsv:md5,17d7fc79d8e60ac5f9b3dc007c33b97d"
+                    ]
+                ]
+            }
         ],
-        "timestamp": "2026-03-16T15:10:38.872018",
+        "timestamp": "2026-12-21T09:14:57.867557",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.2"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
         }
     }
 }
