@@ -313,7 +313,7 @@
                     "description": "Maximum control/normal allelic depth (ALT-supporting reads) allowed when control depth+AF tags are provided."
                 },
                 "control_af_max": {
-                    "type": "integer",
+                    "type": "number",
                     "description": "Maximum control/normal allelic fraction allowed when control AF tag is provided."
                 },
                 "no_html": {
