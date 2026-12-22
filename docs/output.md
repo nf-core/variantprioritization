@@ -41,6 +41,9 @@ Reference resources are only written to the results directory when you request d
   - `*.tbi`: tabix index files for input VCFs (for example `htslib/HCC1395T_vs_HCC1395N.mutect2.filtered.vcf.gz.tbi`).
 - `bcftools/norm/`
   - `{sample}.{caller}.norm.vcf.gz` and `.tbi`: left-aligned, normalized VCFs produced by `bcftools norm` using the reference FASTA.
+  - `pon.norm.vcf.gz` and `.tbi`: the panel of normals, normalized the same way (only with `--pon_vcf`).
+- `bcftools/annotate/`
+  - `pon.norm.annotated.vcf.gz` and `.tbi`: the normalized panel of normals with the INFO flag `PANEL_OF_NORMALS`, as used by PCGR (only with `--pon_vcf`).
 - `bcftools/filter/`
   - `{sample}.{caller}.norm.filtered.vcf.gz` and `.tbi`: filtered VCFs (using the `bcftools filter` module expression configured in `modules.config`) retaining indexed output.
 

@@ -66,6 +66,12 @@ control_af_tag: NAF
 control_af_max: 0.05
 ```
 
+### Panel of normals
+
+Use `--pon_vcf` to give PCGR a panel of normals: a VCF (`.vcf` or `.vcf.gz`) with variants seen in normal samples, for example one made with GATK. The pipeline normalises it like the input VCFs and adds the INFO flag `PANEL_OF_NORMALS` that PCGR needs, so there is no need to prepare or index it. The chromosome names have to match the reference genome.
+
+PCGR marks the variants found in the panel (column `PANEL_OF_NORMALS` in `*.pass.tsv.gz`). To remove them from the report add `--exclude_pon`, which only has an effect together with `--tumor_only`.
+
 ### Example samplesheet
 
 The workflow accepts as input a `samplesheet.csv` file containing the paths to SNV/InDel VCF files and `ASCAT` copy number aberation files. We have efforted to mimic the [samplesheet specifications of nf-core/sarek](https://github.com/nf-core/sarek/blob/master/docs/usage.md#input-sample-sheet-configurations) for ease of use:
