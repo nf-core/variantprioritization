@@ -1,6 +1,8 @@
-include { PCGR_GETREF              } from '../../../modules/nf-core/pcgr/getref'
-include { UNTAR as UNTAR_PCGR_DB   } from '../../../modules/nf-core/untar'
-include { UNTAR as UNTAR_VEP_CACHE } from '../../../modules/nf-core/untar'
+include { BCFTOOLS_ANNOTATE as BCFTOOLS_ANNOTATE_PON } from '../../../modules/nf-core/bcftools/annotate'
+include { BCFTOOLS_NORM as BCFTOOLS_NORM_PON         } from '../../../modules/nf-core/bcftools/norm'
+include { PCGR_GETREF                                } from '../../../modules/nf-core/pcgr/getref'
+include { UNTAR as UNTAR_PCGR_DB                     } from '../../../modules/nf-core/untar'
+include { UNTAR as UNTAR_VEP_CACHE                   } from '../../../modules/nf-core/untar'
 
 workflow REFERENCE_DATA {
     take:
@@ -11,6 +13,8 @@ workflow REFERENCE_DATA {
     vep_cache
     vep_cache_version
     vep_species
+    fasta
+    pon_vcf
 
     main:
     if (pcgr_download) {
@@ -50,9 +54,26 @@ workflow REFERENCE_DATA {
         ch_ensemblvep_cache = channel.fromPath(file("${vep_cache}/${vep_annotation_cache_key}"), checkIfExists: true).collect()
     }
 
+    // PCGR compares the alleles and copies the PANEL_OF_NORMALS flag from the matching record.
+    // So normalise the panel like the input VCFs and set the flag on every record.
+    if (pon_vcf) {
+        BCFTOOLS_NORM_PON([[id: 'pon'], file(pon_vcf, checkIfExists: true), []], fasta)
+        def ch_pon_norm = BCFTOOLS_NORM_PON.out.vcf.join(BCFTOOLS_NORM_PON.out.index)
+
+        BCFTOOLS_ANNOTATE_PON(ch_pon_norm.map { meta, vcf, tbi -> [meta, vcf, tbi, [], [], [], [], []] })
+        ch_pon = BCFTOOLS_ANNOTATE_PON.out.vcf
+            .join(BCFTOOLS_ANNOTATE_PON.out.index)
+            .map { _meta, vcf, tbi -> [vcf, tbi] }
+            .collect()
+    }
+    else {
+        ch_pon = channel.value([[], []])
+    }
+
     emit:
     pcgr_dir  = ch_pcgr_dir
     vep_cache = ch_ensemblvep_cache
+    pon       = ch_pon
 }
 
 // Helper function to check if cache path is from any cloud provider

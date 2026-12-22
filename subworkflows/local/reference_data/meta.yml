@@ -1,12 +1,14 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "reference_data"
-description: Get the reference data (PCGR and VEP cache) required for variant annotation and prioritization
+description: Get the reference data (PCGR, VEP cache and optional panel of normals) required for variant annotation and prioritization
 keywords:
   - vcf
   - pcgr
   - reference
   - cache
 components:
+  - bcftools/annotate
+  - bcftools/norm
   - pcgr/getref
   - untar
 input:
@@ -36,6 +38,16 @@ input:
   - vep_species:
       type: string
       description: Species for VEP cache
+  - fasta:
+      type: file
+      description: |
+        Channel containing the reference genome, used to normalise the panel of normals.
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.{fa,fasta}"
+  - pon_vcf:
+      type: string
+      description: Path to a panel of normals VCF (optional)
+      pattern: "*.{vcf,vcf.gz}"
 
 output:
   - pcgr_dir:
@@ -50,6 +62,13 @@ output:
         Channel containing VEP cache directories.
         Structure: [ path(vep_cache) ]
       pattern: "*"
+  - pon:
+      type: file
+      description: |
+        Channel containing the normalised panel of normals with the INFO flag PANEL_OF_NORMALS and its index.
+        Empty lists without a panel.
+        Structure: [ path(vcf), path(tbi) ]
+      pattern: "*.{vcf.gz,vcf.gz.tbi}"
 authors:
   - "@famosab"
 maintainers:

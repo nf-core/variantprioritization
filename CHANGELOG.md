@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - [#114](https://github.com/nf-core/variantprioritization/pull/114) - fixed tumor-only runs and runs without `--control_af_tag` (@sriramdevadas, @mfranlab)
+- [#117](https://github.com/nf-core/variantprioritization/pull/117) - fixed `--pon_vcf`, the panel of normals now reaches PCGR (@sriramdevadas)
 
 ### Removed
 
