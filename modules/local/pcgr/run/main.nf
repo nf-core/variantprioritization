@@ -11,6 +11,7 @@ process PCGR_RUN {
     tuple val(meta), path(vcf), path(tbi), path(cna)
     path pcgr_dir
     path vep_cache
+    tuple path(pon_vcf), path(pon_tbi)
 
     output:
     tuple val(meta), path("${prefix}"), emit: pcgr_reports
@@ -24,6 +25,7 @@ process PCGR_RUN {
     def args             = task.ext.args        ?: ''
     prefix               = task.ext.prefix      ?: "${meta.id}"
     def cna_cmd          = params.cna_analysis  ? "--input_cna ${cna}"                  : ''
+    def pon_cmd          = pon_vcf              ? "--pon_vcf ${pon_vcf}"                : ''
     def opt_sex          = meta.sex             ? "--sex ${meta.sex}"                   : ''
     def opt_tumor_site   = meta.tumor_site      ? "--tumor_site ${meta.tumor_site}"     : ''
     def opt_tumor_purity = meta.tumor_purity    ? "--tumor_purity ${meta.tumor_purity}" : ''
@@ -46,6 +48,7 @@ process PCGR_RUN {
         --tumor_af_tag 'TAF' \\
         --call_conf_tag 'TAL' \\
         ${cna_cmd} \\
+        ${pon_cmd} \\
         ${opt_sex} \\
         ${opt_tumor_site} \\
         ${opt_tumor_purity} \\

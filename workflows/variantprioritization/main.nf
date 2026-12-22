@@ -47,6 +47,8 @@ workflow VARIANTPRIORITIZATION {
         params.vep_cache,
         params.vep_cache_version,
         params.vep_species,
+        fasta,
+        params.pon_vcf,
     )
 
     def ch_pcgr_dir = REFERENCE_DATA.out.pcgr_dir
@@ -75,6 +77,7 @@ workflow VARIANTPRIORITIZATION {
         PREPARE_SOMATIC.out.pcgr_ready_vcf,
         ch_pcgr_dir.collect(),
         ch_vep_cache.collect(),
+        REFERENCE_DATA.out.pon,
     )
 
     //

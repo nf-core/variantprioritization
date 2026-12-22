@@ -7,6 +7,8 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_"
     tag "subworkflows/reference_data"
+    tag "bcftools/annotate"
+    tag "bcftools/norm"
     tag "pcgr/getref"
     tag "ci_test"
 
@@ -22,6 +24,8 @@ nextflow_workflow {
                 input[4] = 'https://github.com/nf-core/test-datasets/raw/refs/heads/variantprioritization/reference/vep_cache_113_GRCh38_chr22.tar.gz'
                 input[5] = '113'
                 input[6] = 'homo_sapiens'
+                input[7] = channel.empty()
+                input[8] = null
                 """
             }
         }
@@ -29,6 +33,41 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("panel of normals") {
+
+        when {
+            workflow {
+                """
+                input[0] = 'GRCh38'
+                input[1] = false
+                input[2] = '20250314'
+                input[3] = params.pipelines_testdata_base_path + 'reference/dummy/pcgr_db.tar.gz'
+                input[4] = params.pipelines_testdata_base_path + 'reference/dummy/vep_cache.tar.gz'
+                input[5] = '113'
+                input[6] = 'homo_sapiens'
+                input[7] = channel
+                    .fromPath(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                    .map { it -> [[id: it.baseName], it] }
+                    .collect()
+                input[8] = params.pipelines_testdata_base_path + 'test_data_cpsr/NA12878.haplotypecaller.chr22.vcf.gz'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def (vcf, tbi) = workflow.out.pon.get(0)
+            assertAll(
+                // PCGR ignores records without the flag
+                { assert path(vcf).linesGzip.findAll { line -> !line.startsWith('#') }.every { line -> line.contains('PANEL_OF_NORMALS') } },
+                { assert snapshot(
+                    file(vcf).name + ":md5," + path(vcf).vcf.variantsMD5,
+                    path(vcf).vcf.summary,
+                    file(tbi).name
+                    ).match() }
             )
         }
     }

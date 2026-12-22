@@ -1,12 +1,18 @@
 {
     "-profile test | PCGR": {
         "content": [
-            19,
+            21,
             {
+                "BCFTOOLS_ANNOTATE_PON": {
+                    "bcftools": "1.23.1"
+                },
                 "BCFTOOLS_FILTER": {
                     "bcftools": "1.23.1"
                 },
                 "BCFTOOLS_NORM": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_NORM_PON": {
                     "bcftools": "1.23.1"
                 },
                 "HTSLIB_BGZIPTABIX": {
@@ -51,6 +57,9 @@
             },
             [
                 "bcftools",
+                "bcftools/annotate",
+                "bcftools/annotate/pon.norm.annotated.vcf.gz",
+                "bcftools/annotate/pon.norm.annotated.vcf.gz.tbi",
                 "bcftools/filter",
                 "bcftools/filter/HCC1395.HCC1395T.mutect2.norm.filtered.vcf.gz",
                 "bcftools/filter/HCC1395.HCC1395T.mutect2.norm.filtered.vcf.gz.tbi",
@@ -65,6 +74,8 @@
                 "bcftools/norm/HCC1395.HCC1395T.strelka_indel.norm.vcf.gz.tbi",
                 "bcftools/norm/HCC1395.HCC1395T.strelka_snv.norm.vcf.gz",
                 "bcftools/norm/HCC1395.HCC1395T.strelka_snv.norm.vcf.gz.tbi",
+                "bcftools/norm/pon.norm.vcf.gz",
+                "bcftools/norm/pon.norm.vcf.gz.tbi",
                 "custom",
                 "custom/intersect_vcf",
                 "custom/intersect_vcf/HCC1395.HCC1395T_keys.txt",
@@ -123,17 +134,19 @@
                 "HCC1395.HCC1395T.pcgr.grch38.cna_gene_ann.tsv.gz:md5,4a307334c9e56d4204b8fa12b2ebb04e",
                 "HCC1395.HCC1395T.pcgr.grch38.cna_segment.tsv.gz:md5,c8731c3be866b116af786cb76ea758cc",
                 "HCC1395.HCC1395T.pcgr.grch38.maf:md5,b4f314b07f7d45aea3412a9fdfaf47d9",
-                "HCC1395.HCC1395T.pcgr.grch38.pass.tsv.gz:md5,f89a19739b36e110064c2299b14afa72",
+                "HCC1395.HCC1395T.pcgr.grch38.pass.tsv.gz:md5,186ceb18e4d16a577fbbe6d180a88023",
                 "HCC1395.HCC1395T.pcgr.grch38.snv_indel_ann.tsv.gz:md5,6278d7870aeacc54b37258367f7a012d",
                 "HCC1395.HCC1395T.pcgr.grch38.tmb.tsv:md5,7ac9b4854cb503f5a613871ce80ab430"
             ],
             [
+                "pon.norm.annotated.vcf.gz:md5,550e50699111b03fc6b2178fd30f3e9",
                 "HCC1395.HCC1395T.mutect2.norm.filtered.vcf.gz:md5,a2d2dd898784b1342f821f9f3254d3e1",
                 "HCC1395.HCC1395T.strelka_indel.norm.filtered.vcf.gz:md5,fe7a61db9fd2e42c60e77fd6544b665e",
                 "HCC1395.HCC1395T.strelka_snv.norm.filtered.vcf.gz:md5,b892930db7017fa9053b6a1191f90694",
                 "HCC1395.HCC1395T.mutect2.norm.vcf.gz:md5,568e64b284d2443f10c17c862dabe32b",
                 "HCC1395.HCC1395T.strelka_indel.norm.vcf.gz:md5,fe7a61db9fd2e42c60e77fd6544b665e",
                 "HCC1395.HCC1395T.strelka_snv.norm.vcf.gz:md5,b892930db7017fa9053b6a1191f90694",
+                "pon.norm.vcf.gz:md5,4f2f21777d10571f444f0f3a9c80aadc",
                 "HCC1395.HCC1395T.vcf.gz:md5,32e9e5cdb57a92b6b38cdc6682e72a5d",
                 "HCC1395.HCC1395T.mutect2.reformatted.vcf.gz:md5,4edb5a875785d5749b59875e9f3bbab4",
                 "HCC1395.HCC1395T.strelka_indel.reformatted.vcf.gz:md5,293b005d551e950b6d35d71dfbe1518a",
@@ -141,8 +154,8 @@
                 "HCC1395.HCC1395T.mutect2.vcf.gz:md5,b1d4963aa38fb47a45a20564ce150eed",
                 "HCC1395.HCC1395T.strelka_indel.vcf.gz:md5,fe7a61db9fd2e42c60e77fd6544b665e",
                 "HCC1395.HCC1395T.strelka_snv.vcf.gz:md5,b892930db7017fa9053b6a1191f90694",
-                "HCC1395.HCC1395T.pcgr.grch38.pass.vcf.gz:md5,db5fe3423d94d8107e1ea2ab57bce027",
-                "HCC1395.HCC1395T.pcgr.grch38.vcf.gz:md5,db5fe3423d94d8107e1ea2ab57bce027",
+                "HCC1395.HCC1395T.pcgr.grch38.pass.vcf.gz:md5,bdd4769d7a0e4668b2f5b411167a798b",
+                "HCC1395.HCC1395T.pcgr.grch38.vcf.gz:md5,bdd4769d7a0e4668b2f5b411167a798b",
                 "clinvar.vcf.gz:md5,8d3b4f3fa176287738ae82e72e26eac9",
                 "dbmts.vcf.gz:md5,fe9d26d3f24a49fde2d98a62ec329de5",
                 "dbnsfp.vcf.gz:md5,9fe7521182b9bd0c07f233f168504e8f",
@@ -152,10 +165,10 @@
             ],
             "No warnings"
         ],
-        "timestamp": "2026-07-14T18:33:16.657156203",
+        "timestamp": "2026-12-22T08:09:39.442808",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.2"
+            "nextflow": "25.10.4"
         }
     }
 }

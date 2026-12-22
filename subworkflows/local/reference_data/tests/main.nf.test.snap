@@ -479,6 +479,16 @@
                         ]
                     ]
                 ],
+                "pon": [
+                    [
+                        [
+                            
+                        ],
+                        [
+                            
+                        ]
+                    ]
+                ],
                 "vep_cache": [
                     [
                         [
@@ -605,10 +615,22 @@
                 ]
             }
         ],
+        "timestamp": "2026-12-22T08:01:14.977237",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-03-16T11:08:53.172205"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "panel of normals": {
+        "content": [
+            "pon.norm.annotated.vcf.gz:md5,bfe139f442ef62bf0967e047b7316374",
+            "VcfFile [chromosomes=[chr22], sampleCount=1, variantCount=79061, phased=false, phasedAutodetect=false]",
+            "pon.norm.annotated.vcf.gz.tbi"
+        ],
+        "timestamp": "2026-12-22T08:01:27.125785",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     }
 }

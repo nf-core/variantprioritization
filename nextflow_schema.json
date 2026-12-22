@@ -335,11 +335,16 @@
                 },
                 "pon_vcf": {
                     "type": "string",
-                    "description": "Path to panel-of-normals (PoN) VCF used to suppress recurrent artefacts."
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                    "description": "Path to panel-of-normals (PoN) VCF used to suppress recurrent artefacts.",
+                    "help_text": "Maps to PCGR `--pon_vcf`. The pipeline normalises the panel and adds the INFO flag `PANEL_OF_NORMALS` that PCGR needs. PCGR marks the variants found in the panel, `--exclude_pon` removes them."
                 },
                 "exclude_pon": {
                     "type": "boolean",
-                    "description": "Exclude variants overlapping panel-of-normals calls."
+                    "description": "Exclude variants overlapping panel-of-normals calls.",
+                    "help_text": "Maps to PCGR `--exclude_pon`. Only used with `--pon_vcf` and `--tumor_only`."
                 },
                 "exclude_likely_hom_germline": {
                     "type": "boolean",

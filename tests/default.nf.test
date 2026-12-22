@@ -8,7 +8,10 @@ nextflow_pipeline {
     def test_scenario = [
         [
             name: "-profile test | PCGR",
-            params: []
+            params: [
+                // calls of a normal sample as panel of normals
+                pon_vcf: "https://github.com/nf-core/test-datasets/raw/refs/heads/variantprioritization/test_data_cpsr/NA12878.haplotypecaller.chr22.vcf.gz",
+            ]
         ]
     ]
 
