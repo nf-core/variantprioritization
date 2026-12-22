@@ -313,9 +313,9 @@
                     "description": "Maximum control/normal allelic depth (ALT-supporting reads) allowed when control depth+AF tags are provided."
                 },
                 "control_af_max": {
-                    "type": "integer",
-                    "default": 1,
-                    "description": "Maximum control/normal allelic fraction allowed when control AF tag is provided."
+                    "type": "number",
+                    "description": "Maximum control/normal allelic fraction allowed when control AF tag is provided.",
+                    "help_text": "Maps to PCGR `--control_af_max`. Requires `--control_af_tag`, so it cannot be used with `--tumor_only`."
                 },
                 "no_html": {
                     "type": "boolean",

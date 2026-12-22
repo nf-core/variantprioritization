@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [#114](https://github.com/nf-core/variantprioritization/pull/114) - fixed tumor-only runs and runs without `--control_af_tag` (@sriramdevadas, @mfranlab)
+
 ### Removed
 
 ### Dependencies
@@ -30,11 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Parameters
 
-| Params         | status                         |
-| -------------- | ------------------------------ |
-| `tumor_site`   | removed / moved to samplesheet |
-| `tumor_purity` | removed / moved to samplesheet |
-| `tumor_ploidy` | removed / moved to samplesheet |
+| Params           | status                         |
+| ---------------- | ------------------------------ |
+| `tumor_site`     | removed / moved to samplesheet |
+| `tumor_purity`   | removed / moved to samplesheet |
+| `tumor_ploidy`   | removed / moved to samplesheet |
+| `control_af_max` | default removed, now a number  |
 
 ## v1.0.0 - 09.04.2026 - Jane Addams
 

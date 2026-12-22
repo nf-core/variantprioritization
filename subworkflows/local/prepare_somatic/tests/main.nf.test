@@ -48,11 +48,32 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(1)).getName() + ":md5," + path(file(workflow.out.pcgr_ready_vcf.get(0).get(1)).toString()).vcf.variantsMD5,
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(2)).name,
-                    file(workflow.out.pcgr_ready_vcf.get(0).get(3)).name + ":md5," + path(file(workflow.out.pcgr_ready_vcf.get(0).get(3)).toString()).md5
-                    ).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("human - vcf, tumor-only") {
+
+        when {
+            workflow {
+                """
+                params.cna_analysis = false
+                input[0] = channel.of(
+                    [
+                        [id:'test.tumor.mutect2', patient:'test', sample:'tumor', status:'somatic', tool:'mutect2'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/pon_mutect2_calls/test_pon.vcf.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/pon_mutect2_calls/test_pon.vcf.gz.tbi', checkIfExists: true)
+                    ]
+                )
+                input[1] = channel.empty()
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }

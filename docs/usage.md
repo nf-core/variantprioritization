@@ -52,6 +52,20 @@ The CNA file is expected to be ASCAT-like and will be reformatted into the allel
 
 The pipeline extracts the variant caller from the VCF header. Make sure to use VCFs that hold this information.
 
+### Tumor-only and tumor-normal samples
+
+Use `--tumor_only` if there is no matched normal sample. It applies to every somatic sample in the samplesheet, so run tumor-only and tumor-normal samples separately.
+
+PCGR does not allow `--control_dp_tag` and `--control_af_tag` together with `--tumor_only`. Without these tags it also rejects `--control_dp_min`, `--control_ad_max` and `--control_af_max`, so leave all five unset.
+
+For tumor-normal samples, `--control_af_max` has no default and requires `--control_af_tag`. The pipeline writes the depth and allele frequency of the normal sample to `NDP` and `NAF` (see [Variant consolidation](#variant-consolidation)). For example, these lines in a [params file](#running-the-pipeline) exclude variants with an allele frequency above 5% in the normal sample from the PCGR report:
+
+```yaml
+control_dp_tag: NDP
+control_af_tag: NAF
+control_af_max: 0.05
+```
+
 ### Example samplesheet
 
 The workflow accepts as input a `samplesheet.csv` file containing the paths to SNV/InDel VCF files and `ASCAT` copy number aberation files. We have efforted to mimic the [samplesheet specifications of nf-core/sarek](https://github.com/nf-core/sarek/blob/master/docs/usage.md#input-sample-sheet-configurations) for ease of use:
