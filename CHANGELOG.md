@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [#118](https://github.com/nf-core/variantprioritization/pull/118) - detect silent PCGR and CPSR subprocess failures exiting 0 and exit 137 on OOM (@tranphuongminh2346)
 - [#114](https://github.com/nf-core/variantprioritization/pull/114) - fixed tumor-only runs and runs without `--control_af_tag` (@sriramdevadas, @mfranlab)
 
 ### Removed
