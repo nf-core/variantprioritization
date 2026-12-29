@@ -23,25 +23,18 @@ process AIVA_RUN {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def reporter = meta.status == 'somatic' ? 'PCGR' : 'CPSR'
     """
     export LLM_API_KEY="\${AIVA_LLM_API_KEY}"
     # Containers run as the calling user, whose HOME is often not writable
     [ -w "\${HOME:-/}" ] || export HOME="\$PWD"
 
     # AIVA limits an alias to 32 characters, so number the VCFs instead of using their names
-    printf 'alias\\tpath\\n' > manifest.tsv
     views=""
     n=0
     for vcf in vcf/*.vcf.gz reports/*/*.pass.vcf.gz; do
         [ -f "\$vcf" ] || continue
         n=\$((n + 1))
-        case "\$vcf" in
-            vcf/*) alias="input_\$n" ;;
-            *) alias="${reporter.toLowerCase()}_\$n" ;;
-        esac
-        printf '%s\\t%s\\n' "\$alias" "\$vcf" >> manifest.tsv
-        views="\${views:+\$views,}\$alias=\$vcf"
+        views="\${views:+\$views,}vcf_\$n=\$vcf"
     done
 
     cp aiva_prompt.txt prompt.txt
@@ -52,24 +45,15 @@ process AIVA_RUN {
 
     ## Where your inputs are
 
-    You are running in nf-core/variantprioritization ${workflow.manifest.version} for the ${meta.status} samples of patient ${meta.patient}. Genome: ${meta.genome}. Assay: ${meta.assay}. Samples: ${meta.samples}.
-
-    Your working directory holds:
-
-    - manifest.tsv: the VCF views you can query, with the alias and path of each. Read it first.
-    - vcf/: the normalised and filtered input VCFs.
-    - reports/: the ${reporter} results, one folder per sample. The annotated VCF of each folder is also a view.
-    - cna/: allele-specific copy-number segments, when the run analysed copy number.
-    - report_template.html: the report template.
+    You are running in nf-core/variantprioritization ${workflow.manifest.version} for the ${meta.status} samples of patient ${meta.patient}. Genome: ${task.ext.genome}. Assay: ${task.ext.assay}. Samples: ${meta.samples}.
 
     Fill in report_template.html following the instructions in its comments, and write the finished report to ${prefix}.aiva.html in your working directory. Then answer with a short Markdown summary of the report. Refer to files by name, never by their full path.
     END_OF_CONTEXT
+    printf '\\nVCF views, as alias=path: %s\\n' "\$views" >> prompt.txt
 
     aiva_agent \\
         --vcf "\$views" \\
         --prompt-file prompt.txt \\
-        --workdir . \\
-        --state-dir ./.aiva \\
         --output ${prefix}.aiva.md \\
         ${args}
 

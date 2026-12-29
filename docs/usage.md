@@ -209,7 +209,7 @@ CPSR reports cancer predisposition genes only, so AIVA also reads the input VCFs
 
 ### Clinical information
 
-Give each patient's phenotype or tumor type with `--aiva_clinical_info`, a CSV file with one text file per patient ([example](../assets/aiva/clinical_info_example.csv)):
+Give each patient's phenotype or tumor type with `--aiva_clinical_info`, a CSV file with one text file per patient:
 
 ```csv title="clinical_info.csv"
 patient,clinical_info
@@ -227,8 +227,7 @@ The prompts are plain text files. Copy one, edit it, and pass your version with 
 - Use an API key with zero data retention, at your own risk. AIVA sends the LLM provider the prompt, the clinical information as written, including any patient identifiers, and the variant records it looks up. It does not send whole files. Check that this is allowed for your data.
 - AIVA also queries public services such as NCBI, Ensembl, MyVariant.info, gnomAD, CIViC and ClinicalTrials.gov, so the task needs internet access.
 - `nextflow secrets set` keeps the key in `$HOME/.nextflow/secrets/store.json`, readable only by your user account but not encrypted. The pipeline stops at launch when `--run_aiva` is set and the key is missing.
-- Results are not deterministic. The report is decision support for a qualified reviewer.
-- AIVA has no alignments or structural variants to work with in this pipeline, and the report says so.
+- Results are not deterministic, and changing an AIVA option, such as `--aiva_max_turns`, runs AIVA again for every patient, even with `-resume`.
 - aiva-agent is distributed under the PolyForm Noncommercial 1.0.0 licence. Commercial use needs a licence from its authors.
 
 ## Core Nextflow arguments

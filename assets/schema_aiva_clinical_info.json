@@ -8,10 +8,8 @@
         "type": "object",
         "properties": {
             "patient": {
-                "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Patient must match a patient in the samplesheet and cannot contain spaces",
-                "meta": ["patient"]
+                "errorMessage": "Patient must be provided and cannot contain spaces"
             },
             "clinical_info": {
                 "type": "string",

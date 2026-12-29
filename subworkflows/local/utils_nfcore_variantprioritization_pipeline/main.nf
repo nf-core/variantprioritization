@@ -178,17 +178,11 @@ workflow PIPELINE_COMPLETION {
 def validateInputParameters() {
     genomeExistsError()
     if (params.run_aiva) {
-        aivaNeedsApiKey()
-        log.info("AIVA sends the prompt, the clinical information and the variant records it queries to your LLM provider, not whole files. Use an API key with zero data retention. You run AIVA at your own risk.")
-    }
-}
-
-//
-// Exit at launch when the AIVA API key is missing, not when AIVA starts after PCGR and CPSR. Stub runs need no key.
-//
-def aivaNeedsApiKey() {
-    if (!workflow.stubRun && !secrets.AIVA_LLM_API_KEY) {
-        error("`--run_aiva` needs the Nextflow secret AIVA_LLM_API_KEY. Set it with `nextflow secrets set AIVA_LLM_API_KEY <your key>`.")
+        // Checked at launch, not when AIVA starts after PCGR and CPSR. Stub runs need no key.
+        if (!workflow.stubRun && !secrets.AIVA_LLM_API_KEY) {
+            error("`--run_aiva` needs the Nextflow secret AIVA_LLM_API_KEY. Set it with `nextflow secrets set AIVA_LLM_API_KEY <your key>`.")
+        }
+        log.info("AIVA sends the prompt, the clinical information and the variants it looks up to your LLM provider. Use an API key with zero data retention, at your own risk.")
     }
 }
 

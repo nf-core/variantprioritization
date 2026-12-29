@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [#94](https://github.com/nf-core/variantprioritization/pull/94) - added optional column 'sex' to samplesheet (@HomoPolyethylen)
+- [#XXX](https://github.com/nf-core/variantprioritization/pull/XXX) - added AIVA (`--run_aiva`), an optional LLM agent that interprets the variants of each patient with the PCGR and CPSR results and drafts a report (@tkmamidi)
 
 ### Changed
 
@@ -38,12 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | `tumor_purity`   | removed / moved to samplesheet |
 | `tumor_ploidy`   | removed / moved to samplesheet |
 | `control_af_max` | default removed, now a number  |
-
-## v1.1.0dev
-
-### `Added`
-
-- Add AIVA (`--run_aiva`): an optional LLM agent that interprets the germline and somatic variants of each patient with the CPSR and PCGR results, and drafts an HTML report.
 
 ## v1.0.0 - 09.04.2026 - Jane Addams
 
