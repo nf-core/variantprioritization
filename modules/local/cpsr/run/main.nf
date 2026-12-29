@@ -23,6 +23,7 @@ process CPSR_RUN {
     def genome   = task.ext.genome ?: ''
     def args     = task.ext.args ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
+    def completion_marker = args.tokenize().contains('--no_reporting') ? 'Finished cpsr-summarise' : 'Finished CPSR!'
     """
     export XDG_CACHE_HOME=/tmp
     export XDG_DATA_HOME=/tmp
@@ -37,7 +38,18 @@ process CPSR_RUN {
         --output_dir ${prefix} \\
         --genome_assembly ${genome} \\
         --sample_id ${prefix} \\
-         ${args}
+        ${args} \\
+        2>&1 | tee cpsr.log
+
+    # Work around upstream pcgr/utils.py check_subprocess() exiting 0 on subprocess failures (including OOM kills).
+    if ! grep -Fq "${completion_marker}" cpsr.log || [ ! -s "${prefix}/${prefix}.cpsr.${genome}.conf.yaml" ]; then
+        if grep -Eq '(^Killed\$|[[:space:]]Killed\$|Cannot allocate memory|MemoryError|std::bad_alloc)' cpsr.log; then
+            echo "ERROR: CPSR subprocess was killed (likely out of memory)." >&2
+            exit 137
+        fi
+        echo "ERROR: CPSR exited 0 without completing (missing '${completion_marker}' or expected outputs)." >&2
+        exit 1
+    fi
     """
 
     stub:

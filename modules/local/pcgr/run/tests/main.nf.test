@@ -1,0 +1,126 @@
+nextflow_process {
+
+    name "Test Process PCGR_RUN"
+    script "../main.nf"
+    process "PCGR_RUN"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "pcgr/run"
+    tag "ci_test"
+
+    test("succeeds when PCGR writes conf.yaml and logs Finished PCGR!") {
+
+        when {
+            params {
+                cna_analysis   = false
+                pcgr_mock_args = ''
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.S1', patient:'P1', sample:'S1', sex:null, tumor_site:null, tumor_purity:null, tumor_ploidy:null], v, t, []] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.pcgr_reports.size() == 1 },
+                { assert path(process.out.pcgr_reports[0][1]).resolve('P1.S1.pcgr.grch38.conf.yaml').exists() },
+                { assert process.out.versions_pcgr.size() == 1 }
+            )
+        }
+    }
+
+    test("fails with exit 1 when PCGR exits 0 without completing") {
+
+        when {
+            params {
+                cna_analysis   = false
+                pcgr_mock_args = '--mock-fail'
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.S1', patient:'P1', sample:'S1', sex:null, tumor_site:null, tumor_purity:null, tumor_ploidy:null], v, t, []] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert process.errorReport.contains('terminated with an error exit status (1)') },
+                { assert process.errorReport.contains('exited 0 without completing') }
+            )
+        }
+    }
+
+    test("fails with exit 137 when PCGR subprocess is OOM killed and exits 0") {
+
+        when {
+            params {
+                cna_analysis   = false
+                pcgr_mock_args = '--mock-oom'
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.S1', patient:'P1', sample:'S1', sex:null, tumor_site:null, tumor_purity:null, tumor_ploidy:null], v, t, []] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert process.errorReport.contains('terminated with an error exit status (137)') },
+                { assert process.errorReport.contains('likely out of memory') }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                cna_analysis   = false
+                pcgr_mock_args = ''
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.S1', patient:'P1', sample:'S1', sex:null, tumor_site:null, tumor_purity:null, tumor_ploidy:null], v, t, []] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assert process.success
+        }
+    }
+}
