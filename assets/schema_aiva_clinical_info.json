@@ -1,0 +1,26 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/nf-core/variantprioritization/master/assets/schema_aiva_clinical_info.json",
+    "title": "nf-core/variantprioritization pipeline - params.aiva_clinical_info schema",
+    "description": "Schema for the file provided with params.aiva_clinical_info",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "patient": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Patient must match a patient in the samplesheet and cannot contain spaces",
+                "meta": ["patient"]
+            },
+            "clinical_info": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "errorMessage": "Clinical information must be the path to an existing text file"
+            }
+        },
+        "required": ["patient", "clinical_info"]
+    },
+    "uniqueEntries": ["patient"]
+}

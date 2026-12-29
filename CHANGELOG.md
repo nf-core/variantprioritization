@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | `tumor_ploidy`   | removed / moved to samplesheet |
 | `control_af_max` | default removed, now a number  |
 
+## v1.1.0dev
+
+### `Added`
+
+- Add AIVA (`--run_aiva`): an optional LLM agent that interprets the germline and somatic variants of each patient with the CPSR and PCGR results, and drafts an HTML report.
+
 ## v1.0.0 - 09.04.2026 - Jane Addams
 
 Initial release of nf-core/variantprioritization, created with the [nf-core](https://nf-co.re/) template.

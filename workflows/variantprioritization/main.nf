@@ -9,11 +9,13 @@ include { INPUT_PREPROCESSING    } from '../../subworkflows/local/input_preproce
 include { PREPARE_SOMATIC        } from '../../subworkflows/local/prepare_somatic'
 include { PCGR_RUN               } from '../../modules/local/pcgr/run'
 include { CPSR_RUN               } from '../../modules/local/cpsr/run'
+include { INTERPRET_AIVA         } from '../../subworkflows/local/interpret_aiva'
 
 
 include { getGenomeAttribute     } from '../../subworkflows/local/utils_nfcore_variantprioritization_pipeline'
 include { MULTIQC                } from '../../modules/nf-core/multiqc'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
+include { samplesheetToList      } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../../subworkflows/local/utils_nfcore_variantprioritization_pipeline'
@@ -86,6 +88,27 @@ workflow VARIANTPRIORITIZATION {
         ch_vep_cache.collect()
     )
 
+    //
+    // SUBWORKFLOW: AIVA interpretation (optional)
+    //
+    if (params.run_aiva) {
+        def clinical_info = params.aiva_clinical_info
+            ? samplesheetToList(params.aiva_clinical_info, "${projectDir}/assets/schema_aiva_clinical_info.json").collectEntries { meta, info -> [meta.patient, info] }
+            : [:]
+
+        INTERPRET_AIVA(
+            INPUT_PREPROCESSING.out.normalised_germline,
+            PREPARE_SOMATIC.out.pcgr_ready_vcf,
+            CPSR_RUN.out.cpsr_reports,
+            PCGR_RUN.out.pcgr_reports,
+            file(params.aiva_germline_prompt ?: "${projectDir}/assets/aiva/germline_prompt.txt", checkIfExists: true),
+            file(params.aiva_somatic_prompt ?: "${projectDir}/assets/aiva/somatic_prompt.txt", checkIfExists: true),
+            file(params.aiva_report_template ?: "${projectDir}/assets/aiva/report_template.html", checkIfExists: true),
+            clinical_info,
+            params.genome,
+            params.assay,
+        )
+    }
 
     //
     // Collate and save software versions

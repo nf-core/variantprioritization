@@ -484,6 +484,68 @@
                 }
             }
         },
+        "aiva_options": {
+            "title": "AIVA options",
+            "type": "object",
+            "fa_icon": "fas fa-robot",
+            "description": "Optional interpretation of the PCGR and CPSR results with the AIVA LLM agent.",
+            "help_text": "AIVA runs last, once per patient for the germline samples and once for the somatic samples, and drafts a report. It sends the prompt, the clinical information and the variant records it queries to your LLM provider, not whole files. Use an API key with zero data retention. You run AIVA at your own risk.",
+            "properties": {
+                "run_aiva": {
+                    "type": "boolean",
+                    "description": "Run AIVA after PCGR and CPSR.",
+                    "help_text": "Needs the Nextflow secret `AIVA_LLM_API_KEY`: `nextflow secrets set AIVA_LLM_API_KEY <your key>`."
+                },
+                "aiva_model": {
+                    "type": "string",
+                    "description": "Name of the LLM model, as your provider writes it.",
+                    "pattern": "^\\S+$"
+                },
+                "aiva_base_url": {
+                    "type": "string",
+                    "description": "Base URL of an OpenAI-compatible LLM provider.",
+                    "pattern": "^https?://\\S+$"
+                },
+                "aiva_max_turns": {
+                    "type": "integer",
+                    "default": 100,
+                    "minimum": 1,
+                    "description": "Maximum number of agent turns per AIVA run.",
+                    "help_text": "One turn can make several tool calls."
+                },
+                "aiva_clinical_info": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_aiva_clinical_info.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "CSV file with the clinical information of each patient.",
+                    "help_text": "Two columns: `patient`, as in the samplesheet, and `clinical_info`, the path to a text file with the phenotype or tumor type and anything else the report needs."
+                },
+                "aiva_germline_prompt": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Text file with the AIVA prompt for germline samples (status 0).",
+                    "help_text": "Defaults to `assets/aiva/germline_prompt.txt`."
+                },
+                "aiva_somatic_prompt": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Text file with the AIVA prompt for somatic samples (status 1).",
+                    "help_text": "Defaults to `assets/aiva/somatic_prompt.txt`."
+                },
+                "aiva_report_template": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "HTML template that AIVA fills in.",
+                    "help_text": "Defaults to `assets/aiva/report_template.html`."
+                }
+            }
+        },
         "institutional_config_options": {
             "title": "Institutional config options",
             "type": "object",
@@ -663,6 +725,9 @@
         },
         {
             "$ref": "#/$defs/vep_params_options"
+        },
+        {
+            "$ref": "#/$defs/aiva_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

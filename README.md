@@ -24,6 +24,8 @@
 **nf-core/variantprioritization** is a bioinformatics analysis pipeline for the functional annotation and translation of somatic SNVs/InDels and copy number abberations for precision cancer medicine using [Personal Cancer Genome Reporter (PCGR)](https://github.com/sigven/pcgr/).
 **nf-core/variantprioritization** offers germline SNVs/INDELS intepretation and annotation using [Cancer Predisposition Sequencing Reporter (CPSR)](https://github.com/sigven/cpsr/).
 
+Optionally, [AIVA](https://pypi.org/project/aiva-agent/), an LLM agent for clinical genomics, interprets the PCGR and CPSR results and drafts a report for each patient (`--run_aiva`).
+
 <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline_dark.svg">
     <img alt="nf-core/variantprioritization metromap" src="docs/images/pipeline_light.svg">

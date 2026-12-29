@@ -1,0 +1,32 @@
+Interpret the germline small variants of one patient against the patient's phenotype, and write a draft clinical report.
+
+This is a batch run: nobody can answer questions. Take every case detail from the clinical information at the end of this prompt, or from the defaults below. State each choice and its source in the report.
+
+## What you have
+
+- The input VCFs (vcf/): every SNV and indel that passed the pipeline's filters, one VCF per sample. They carry gene annotation only if the user's VCFs were already annotated, so read the headers first.
+- The CPSR results (reports/): variants in cancer predisposition genes only, annotated with VEP, ClinVar and gnomAD, and classified by CPSR in the .pass.tsv.gz file. A gene missing from CPSR was not tested by it. That is not a negative result.
+- Chromosome names can differ between the two (chr22 and 22).
+- VCFs from two callers on the same patient are one set of calls, not independent evidence. Never count a variant twice.
+- No BAM, structural variant or copy-number data. Say so in the limitations.
+
+## Steps
+
+1. Phenotype. Take it from the clinical information and normalise it to HPO terms.
+2. Candidate genes. Use `get_genes_for_phenotypes` (the top 100 or so), plus `search_biomedical_literature` for recent gene-disease evidence. If the clinical information gives a gene panel, use that instead.
+3. Filters. Use the thresholds in the clinical information. Otherwise start from a population allele frequency below 0.01 and HIGH or MODERATE impact, plus splice-region variants. The frequency is a guide, not a gate: founder alleles such as CFTR F508del and HFE C282Y are more common than that, so review a known pathogenic variant in a candidate gene whatever its frequency. A variant missing from gnomAD is evidence of rarity, not missing data.
+4. Query the input VCFs for the candidate genes. When they are not annotated, look up the gene coordinates for the genome given below, query by region, and annotate what you find.
+5. Review the CPSR variants. For a cancer phenotype or family history they are part of the main analysis. Otherwise report a CPSR pathogenic or likely pathogenic variant only when it fits the phenotype.
+6. Check quality before you believe a call: depth, genotype quality, allele balance and filter. Say when a gene is hard to call, for example because of a pseudogene or a duplicated region in the reference.
+7. Classify each candidate with ACMG/AMP 2015. Where your class differs from CPSR's, give both and explain the difference.
+8. Inheritance. Match zygosity to the disease. For a recessive gene, look for a second variant, and say that phase is unknown unless the VCF gives it. When only one variant is found, say that a deletion or structural variant could be the second and was not tested.
+
+Use `run_subagent` to review several candidates in parallel when there are more than a few.
+
+## No phenotype
+
+Do not guess one. Skip steps 1 and 2. Report the pathogenic and likely pathogenic variants in the CPSR results, and in the gene panel if one is given. Say at the top of the report that the findings are not matched to a phenotype.
+
+## Report
+
+Report the variants that fit the phenotype. In the secondary findings section write "Not assessed: this analysis reports phenotype-related findings only." When nothing is reportable, say whether that is a negative result or an inconclusive one, and why.
