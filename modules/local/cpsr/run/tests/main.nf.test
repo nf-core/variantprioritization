@@ -1,0 +1,122 @@
+nextflow_process {
+
+    name "Test Process CPSR_RUN"
+    script "../main.nf"
+    process "CPSR_RUN"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "cpsr/run"
+    tag "ci_test"
+
+    test("succeeds when CPSR writes conf.yaml and logs Finished CPSR!") {
+
+        when {
+            params {
+                cpsr_mock_args = ''
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.N1', patient:'P1', sample:'N1'], v, t] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.cpsr_reports.size() == 1 },
+                { assert path(process.out.cpsr_reports[0][1]).resolve('P1.N1.cpsr.grch38.conf.yaml').exists() },
+                { assert process.out.versions_cpsr.size() == 1 }
+            )
+        }
+    }
+
+    test("fails with exit 1 when CPSR exits 0 without completing") {
+
+        when {
+            params {
+                cpsr_mock_args = '--mock-fail'
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.N1', patient:'P1', sample:'N1'], v, t] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert process.errorReport.contains('terminated with an error exit status (1)') },
+                { assert process.errorReport.contains('exited 0 without completing') }
+            )
+        }
+    }
+
+    test("fails with exit 137 when CPSR subprocess is OOM killed and exits 0") {
+
+        when {
+            params {
+                cpsr_mock_args = '--mock-oom'
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.N1', patient:'P1', sample:'N1'], v, t] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert process.errorReport.contains('terminated with an error exit status (137)') },
+                { assert process.errorReport.contains('likely out of memory') }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                cpsr_mock_args = ''
+            }
+            process {
+                """
+                def vcf = channel.of('##fileformat=VCFv4.2').collectFile(name: 'input.vcf.gz', newLine: true)
+                def tbi = channel.of('tbi').collectFile(name: 'input.vcf.gz.tbi', newLine: true)
+                def ref = channel.of('ref').collectFile(name: 'pcgr_dir', newLine: true)
+                def vep = channel.of('vep').collectFile(name: 'vep_cache', newLine: true)
+                input[0] = vcf.combine(tbi).map { v, t -> [[id:'P1.N1', patient:'P1', sample:'N1'], v, t] }
+                input[1] = ref
+                input[2] = vep
+                """
+            }
+        }
+
+        then {
+            assert process.success
+        }
+    }
+}

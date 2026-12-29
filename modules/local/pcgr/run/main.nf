@@ -28,6 +28,7 @@ process PCGR_RUN {
     def opt_tumor_site   = meta.tumor_site      ? "--tumor_site ${meta.tumor_site}"     : ''
     def opt_tumor_purity = meta.tumor_purity    ? "--tumor_purity ${meta.tumor_purity}" : ''
     def opt_tumor_ploidy = meta.tumor_ploidy    ? "--tumor_ploidy ${meta.tumor_ploidy}" : ''
+    def completion_marker = args.tokenize().contains('--no_reporting') ? 'Finished pcgr-summarise' : 'Finished PCGR!'
     """
     export XDG_CACHE_HOME=/tmp
     export XDG_DATA_HOME=/tmp
@@ -50,7 +51,18 @@ process PCGR_RUN {
         ${opt_tumor_site} \\
         ${opt_tumor_purity} \\
         ${opt_tumor_ploidy} \\
-        ${args}
+        ${args} \\
+        2>&1 | tee pcgr.log
+
+    # Work around upstream pcgr/utils.py check_subprocess() exiting 0 on subprocess failures (including OOM kills).
+    if ! grep -Fq "${completion_marker}" pcgr.log || [ ! -s "${prefix}/${prefix}.pcgr.${genome}.conf.yaml" ]; then
+        if grep -Eq '(^Killed\$|[[:space:]]Killed\$|Cannot allocate memory|MemoryError|std::bad_alloc)' pcgr.log; then
+            echo "ERROR: PCGR subprocess was killed (likely out of memory)." >&2
+            exit 137
+        fi
+        echo "ERROR: PCGR exited 0 without completing (missing '${completion_marker}' or expected outputs)." >&2
+        exit 1
+    fi
     """
 
     stub:
