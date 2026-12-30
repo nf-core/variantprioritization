@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [#94](https://github.com/nf-core/variantprioritization/pull/94) - added optional column 'sex' to samplesheet (@HomoPolyethylen)
+- [#XXX](https://github.com/nf-core/variantprioritization/pull/XXX) - added AIVA (`--run_aiva`), an optional LLM agent that interprets the variants of each patient with the PCGR and CPSR results and drafts a report (@tkmamidi)
 
 ### Changed
 

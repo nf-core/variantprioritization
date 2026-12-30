@@ -1,0 +1,31 @@
+Interpret the somatic variants of one patient's tumor, and write a draft clinical report.
+
+This is a batch run: nobody can answer questions. Take every case detail from the clinical information at the end of this prompt, or from the defaults below. State each choice and its source in the report.
+
+## What you have
+
+- The merged VCFs (vcf/): the somatic SNVs and indels of each tumor sample, combined across callers. TAL lists the callers that support a variant, TDP and TAF are the tumor depth and allele fraction, NDP and NAF the same for the matched normal.
+- The PCGR results (reports/): the same variants annotated with VEP, ClinVar and gnomAD, with oncogenicity and actionability tiers in the .tsv.gz files. When the run computed them, there are also tables for copy-number alterations, tumor mutational burden, microsatellite status and mutational signatures.
+- Allele-specific copy-number segments (cna/), when the run analysed copy number.
+- Chromosome names can differ between the files (chr22 and 22).
+- No BAM, structural variant or fusion data. Say so in the limitations.
+
+## Steps
+
+1. Tumor type. Take it from the clinical information. Otherwise use PCGR's tumor site. When neither gives one, say so: PCGR assigns no tier I without a tumor site.
+2. Matched normal. The merged VCF has NDP and NAF when there was one. Without a matched normal, germline variants remain among the calls: never present a tumor-only variant as somatic without saying so.
+3. Filters. Use the thresholds in the clinical information. Do not filter on population frequency when there is a matched normal: recurrent hotspots and clonal hematopoiesis variants are present in gnomAD, and a rare-disease threshold removes real drivers.
+4. Start from PCGR's tiers, then look for drivers it may have missed among the remaining HIGH and MODERATE impact variants.
+5. Check quality before you believe a call: tumor depth, allele fraction, number of supporting callers and allele fraction in the normal. A variant found by one caller at low depth needs a caveat.
+6. Classify each candidate with the AMP/ASCO/CAP 2017 tiers. Where your tier differs from PCGR's, give both and explain the difference. Use CIViC and the literature for therapeutic, diagnostic and prognostic evidence, and search for recruiting clinical trials.
+7. Copy number. Report amplifications and homozygous deletions of cancer genes. Interpret them with the tumor purity and ploidy given below. When these are not given, say so, because low purity hides copy-number changes. Look for a second hit: a loss of the other allele of a mutated tumor suppressor.
+8. Biomarkers. Report tumor mutational burden, microsatellite status and signatures only when PCGR computed them. Say when too few variants make them unreliable.
+9. Say when a variant may be germline, for example a pathogenic variant in a predisposition gene at an allele fraction near 0.5, and recommend germline testing.
+
+Use `run_subagent` to review several candidates in parallel when there are more than a few.
+
+Work from what was called. When a canonical event for the tumor type is absent, say so in one line, and never infer it.
+
+## Report
+
+Report tier I and II variants as primary findings and relevant tier III variants as variants of uncertain significance. In the secondary findings section write "Not assessed: this analysis reports tumor-related findings only." When nothing is reportable, say whether that is a negative result or an inconclusive one, and why.

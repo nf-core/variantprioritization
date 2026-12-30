@@ -15,6 +15,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Variant formatting and intersection](#variant-formatting-and-intersection) – reheader VCFs, merge caller support, and reformat CNAs
 - [PCGR](#pcgr) – combined somatic variant annotation and reporting
 - [CPSR](#cpsr) – combined germline variant annotation and reporting
+- [AIVA](#aiva) – optional LLM interpretation of the PCGR and CPSR results
 - [MultiQC](#multiqc) – aggregate QC and provenance reporting
 - [Pipeline information](#pipeline-information) – run metadata and software versions
 
@@ -96,6 +97,19 @@ PCGR ingests the unified somatic VCF (and optional allele-specific CNA table) to
 </details>
 
 CPSR ingests each germline VCF together with the provided reference bundle and VEP cache to produce interactive and machine-readable reports per sample.
+
+### AIVA
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `aiva/`
+  - `{patient}.germline.aiva.html`, `{patient}.somatic.aiva.html`: draft clinical report, filled in from the HTML template.
+  - `{patient}.germline.aiva.md`, `{patient}.somatic.aiva.md`: short summary of the report.
+
+</details>
+
+With `--run_aiva`, AIVA drafts one report per patient for the germline samples and one for the somatic samples. Each report gives the findings with their classification and evidence, variants of uncertain significance, copy-number alterations for somatic samples, recommendations, methods, limitations and references. Where AIVA classifies a variant differently from PCGR or CPSR, the report gives both. A language model writes the report, so a qualified reviewer must check it before it is used.
 
 ### MultiQC
 

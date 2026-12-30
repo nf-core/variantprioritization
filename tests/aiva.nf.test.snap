@@ -1,0 +1,154 @@
+{
+    "-profile test | AIVA, germline and somatic": {
+        "content": [
+            32,
+            {
+                "AIVA_RUN": {
+                    "aiva": "1.0.2"
+                },
+                "BCFTOOLS_FILTER": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_NORM": {
+                    "bcftools": "1.23.1"
+                },
+                "CPSR_RUN": {
+                    "cpsr": "2.2.5"
+                },
+                "HTSLIB_BGZIPTABIX": {
+                    "htslib": 1.24,
+                    "xz": "5.8.3"
+                },
+                "INTERSECT_VCF": {
+                    "bcftools": "1.23.1",
+                    "pandas": "2.3.3",
+                    "pysam": "0.23.3",
+                    "python": "3.10.19"
+                },
+                "PCGR_PREPAREVCF": {
+                    "numpy": "2.2.6",
+                    "pandas": "2.3.3",
+                    "pysam": "0.23.3",
+                    "python": "3.10.19",
+                    "vcf2tsvpy": "0.6.1"
+                },
+                "PCGR_RUN": {
+                    "pcgr": "2.2.5"
+                },
+                "REFORMAT_VCF": {
+                    "bcftools": "1.23.1",
+                    "pandas": "2.3.3",
+                    "pysam": "0.23.3",
+                    "python": "3.10.19"
+                },
+                "UNTAR_PCGR_DB": {
+                    "untar": 1.34
+                },
+                "UNTAR_VEP_CACHE": {
+                    "untar": 1.34
+                }
+            },
+            [
+                "aiva",
+                "aiva/testA.somatic.aiva.html",
+                "aiva/testA.somatic.aiva.md",
+                "aiva/testB.somatic.aiva.html",
+                "aiva/testB.somatic.aiva.md",
+                "aiva/testC.somatic.aiva.html",
+                "aiva/testC.somatic.aiva.md",
+                "aiva/testD.germline.aiva.html",
+                "aiva/testD.germline.aiva.md",
+                "bcftools",
+                "bcftools/filter",
+                "bcftools/filter/testA.test.strelka_snv.norm.filtered.vcf.gz",
+                "bcftools/filter/testA.test.strelka_snv.norm.filtered.vcf.gz.tbi",
+                "bcftools/filter/testB.test.strelka_snv.norm.filtered.vcf.gz",
+                "bcftools/filter/testB.test.strelka_snv.norm.filtered.vcf.gz.tbi",
+                "bcftools/filter/testC.test.strelka_snv.norm.filtered.vcf.gz",
+                "bcftools/filter/testC.test.strelka_snv.norm.filtered.vcf.gz.tbi",
+                "bcftools/filter/testD.test.strelka_snv.norm.filtered.vcf.gz",
+                "bcftools/filter/testD.test.strelka_snv.norm.filtered.vcf.gz.tbi",
+                "bcftools/norm",
+                "bcftools/norm/testA.test.strelka_snv.norm.vcf.gz",
+                "bcftools/norm/testA.test.strelka_snv.norm.vcf.gz.tbi",
+                "bcftools/norm/testB.test.strelka_snv.norm.vcf.gz",
+                "bcftools/norm/testB.test.strelka_snv.norm.vcf.gz.tbi",
+                "bcftools/norm/testC.test.strelka_snv.norm.vcf.gz",
+                "bcftools/norm/testC.test.strelka_snv.norm.vcf.gz.tbi",
+                "bcftools/norm/testD.test.strelka_snv.norm.vcf.gz",
+                "bcftools/norm/testD.test.strelka_snv.norm.vcf.gz.tbi",
+                "cpsr",
+                "cpsr/testD.test",
+                "custom",
+                "custom/intersect_vcf",
+                "custom/intersect_vcf/testA.test_keys.txt",
+                "custom/intersect_vcf/testB.test_keys.txt",
+                "custom/intersect_vcf/testC.test_keys.txt",
+                "custom/pcgr_ready_vcf",
+                "custom/pcgr_ready_vcf/testA.test.vcf.gz",
+                "custom/pcgr_ready_vcf/testA.test.vcf.gz.tbi",
+                "custom/pcgr_ready_vcf/testB.test.vcf.gz",
+                "custom/pcgr_ready_vcf/testB.test.vcf.gz.tbi",
+                "custom/pcgr_ready_vcf/testC.test.vcf.gz",
+                "custom/pcgr_ready_vcf/testC.test.vcf.gz.tbi",
+                "custom/reformat",
+                "custom/reformat/testA.test.strelka_snv.reformatted.vcf.gz",
+                "custom/reformat/testA.test.strelka_snv.reformatted.vcf.gz.tbi",
+                "custom/reformat/testB.test.strelka_snv.reformatted.vcf.gz",
+                "custom/reformat/testB.test.strelka_snv.reformatted.vcf.gz.tbi",
+                "custom/reformat/testC.test.strelka_snv.reformatted.vcf.gz",
+                "custom/reformat/testC.test.strelka_snv.reformatted.vcf.gz.tbi",
+                "htslib",
+                "htslib/testA.test.strelka_snv.vcf.gz",
+                "htslib/testA.test.strelka_snv.vcf.gz.tbi",
+                "htslib/testB.test.strelka_snv.vcf.gz",
+                "htslib/testB.test.strelka_snv.vcf.gz.tbi",
+                "htslib/testC.test.strelka_snv.vcf.gz",
+                "htslib/testC.test.strelka_snv.vcf.gz.tbi",
+                "htslib/testD.test.strelka_snv.vcf.gz",
+                "htslib/testD.test.strelka_snv.vcf.gz.tbi",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/.stub",
+                "multiqc/multiqc_plots",
+                "multiqc/multiqc_plots/.stub",
+                "multiqc/multiqc_report.html",
+                "pcgr",
+                "pcgr/testA.test",
+                "pcgr/testB.test",
+                "pcgr/testC.test",
+                "pipeline_info",
+                "pipeline_info/nf_core_variantprioritization_software_mqc_versions.yml",
+                "reference"
+            ],
+            "No warnings"
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "25.10.4"
+        },
+        "timestamp": "2026-12-29T01:25:11.25968093"
+    },
+    "AIVA without an API key (invalid)": {
+        "content": [
+            0,
+            {
+                
+            },
+            [
+                "pipeline_info"
+            ],
+            "No stable content",
+            "No VCF files",
+            "No warnings",
+            [
+                "`--run_aiva` needs the Nextflow secret AIVA_LLM_API_KEY. Set it with `nextflow secrets set AIVA_LLM_API_KEY <your key>`."
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "25.10.4"
+        },
+        "timestamp": "2026-12-29T01:25:20.247872882"
+    }
+}

@@ -181,6 +181,55 @@ Finally, the maximum values for `TAF`, `TDP`, `NAF`, `NDP`, `ADT`, `ADN` are tak
 1       1212740 .       A       C       3793.8  PASS    NDP=145;NAF=0.011;TDP=126;TAF=1;TAL=mutect2,strelka
 ```
 
+## AIVA interpretation
+
+[AIVA](https://pypi.org/project/aiva-agent/) is an LLM agent for clinical genomics. With `--run_aiva` it runs last, reads the variants and the PCGR or CPSR results of each patient, and drafts an HTML report for a qualified reviewer. It is off by default.
+
+```bash
+nextflow secrets set AIVA_LLM_API_KEY <your key>
+
+nextflow run nf-core/variantprioritization \
+   -profile docker \
+   --input samplesheet.csv \
+   --run_aiva \
+   --aiva_model <model name> \
+   --aiva_base_url <OpenAI-compatible API URL> \
+   --aiva_clinical_info clinical_info.csv \
+   --outdir <OUTDIR>
+```
+
+A patient with both germline and somatic samples gets one report for each, as with CPSR and PCGR.
+
+| Samples             | What AIVA reads                                                                    | Prompt                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Germline (status 0) | The filtered input VCFs and the CPSR results                                       | [`assets/aiva/germline_prompt.txt`](../assets/aiva/germline_prompt.txt) |
+| Somatic (status 1)  | The merged VCF, the PCGR results, and the CNA segments when `--cna_analysis` is on | [`assets/aiva/somatic_prompt.txt`](../assets/aiva/somatic_prompt.txt)   |
+
+CPSR reports cancer predisposition genes only, so AIVA also reads the input VCFs for germline samples. These carry gene annotation only if you annotated them, for example with nf-core/sarek and `--tools vep`. AIVA works faster and more reliably on annotated VCFs.
+
+### Clinical information
+
+Give each patient's phenotype or tumor type with `--aiva_clinical_info`, a CSV file with one text file per patient:
+
+```csv title="clinical_info.csv"
+patient,clinical_info
+PATIENT1,/path/to/PATIENT1.txt
+```
+
+Write the text file in free text. It can hold the phenotype or HPO terms, the tumor type, family history, a gene panel, filter thresholds, and the patient details for the report header. Without it, AIVA does not guess: the germline report covers the pathogenic and likely pathogenic CPSR variants and says that it is not matched to a phenotype.
+
+### Changing the prompts and the report
+
+The prompts are plain text files. Copy one, edit it, and pass your version with `--aiva_germline_prompt` or `--aiva_somatic_prompt`. To use your laboratory's layout, copy [`assets/aiva/report_template.html`](../assets/aiva/report_template.html), replace the text in square brackets, and pass it with `--aiva_report_template`.
+
+### Before you run it
+
+- Use an API key with zero data retention, at your own risk. AIVA sends the LLM provider the prompt, the clinical information as written, including any patient identifiers, and the variant records it looks up. It does not send whole files. Check that this is allowed for your data.
+- AIVA also queries public services such as NCBI, Ensembl, MyVariant.info, gnomAD, CIViC and ClinicalTrials.gov, so the task needs internet access.
+- `nextflow secrets set` keeps the key in `$HOME/.nextflow/secrets/store.json`, readable only by your user account but not encrypted. The pipeline stops at launch when `--run_aiva` is set and the key is missing.
+- Results are not deterministic, and changing an AIVA option, such as `--aiva_max_turns`, runs AIVA again for every patient, even with `-resume`.
+- aiva-agent is distributed under the PolyForm Noncommercial 1.0.0 licence. Commercial use needs a licence from its authors.
+
 ## Core Nextflow arguments
 
 > [!NOTE]

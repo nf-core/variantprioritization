@@ -1,0 +1,45 @@
+def testDataDir = "https://github.com/nf-core/test-datasets/raw/refs/heads/variantprioritization"
+
+nextflow_pipeline {
+
+    name "Test AIVA interpretation"
+    script "../main.nf"
+    tag "pipeline"
+    tag "ci_test"
+
+    def test_scenario = [
+        [
+            name: "-profile test | AIVA, germline and somatic",
+            params: [
+                input: "${testDataDir}/samplesheets/validation/germline-somatic_valid_mosaic.csv",
+                cna_analysis: false,
+                pcgr_database_dir: "${testDataDir}/reference/dummy/pcgr_db.tar.gz",
+                vep_cache: "${testDataDir}/reference/dummy/vep_cache.tar.gz",
+                igenomes_base: "${testDataDir}/reference/dummy/igenomes",
+                run_aiva: true
+            ],
+            stub: true,
+            // we need to ignore some nf-tools warnings until this bug is resolved: https://github.com/nf-core/modules/issues/9573
+            snapshot_ignoreWarning: [
+                "nf-core pipelines do not accept positional arguments",
+                "A common mistake is to provide multiple values separated by spaces"
+                ],
+        ],
+        [
+            name: "AIVA without an API key (invalid)",
+            params: [
+                input: "${testDataDir}/samplesheets/validation/germline-somatic_valid_mosaic.csv",
+                run_aiva: true
+            ],
+            failure: true,
+            snapshot: 'stderr,stdout',
+            snapshot_ignore: 'Downloading plugin',
+            snapshot_include: 'needs the Nextflow secret'
+        ]
+    ]
+
+    // Generate tests for each scenario
+    test_scenario.each { scenario ->
+        test(scenario.name, UTILS.get_test(scenario))
+    }
+}

@@ -9,6 +9,7 @@ include { INPUT_PREPROCESSING    } from '../../subworkflows/local/input_preproce
 include { PREPARE_SOMATIC        } from '../../subworkflows/local/prepare_somatic'
 include { PCGR_RUN               } from '../../modules/local/pcgr/run'
 include { CPSR_RUN               } from '../../modules/local/cpsr/run'
+include { INTERPRET_AIVA         } from '../../subworkflows/local/interpret_aiva'
 
 
 include { getGenomeAttribute     } from '../../subworkflows/local/utils_nfcore_variantprioritization_pipeline'
@@ -86,6 +87,21 @@ workflow VARIANTPRIORITIZATION {
         ch_vep_cache.collect()
     )
 
+    //
+    // SUBWORKFLOW: AIVA interpretation (optional)
+    //
+    if (params.run_aiva) {
+        INTERPRET_AIVA(
+            INPUT_PREPROCESSING.out.normalised_germline,
+            PREPARE_SOMATIC.out.pcgr_ready_vcf,
+            CPSR_RUN.out.cpsr_reports,
+            PCGR_RUN.out.pcgr_reports,
+            params.aiva_clinical_info,
+            params.aiva_germline_prompt,
+            params.aiva_somatic_prompt,
+            params.aiva_report_template,
+        )
+    }
 
     //
     // Collate and save software versions
